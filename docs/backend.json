@@ -1,0 +1,66 @@
+{
+  "entities": {
+    "AnalysisResult": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AnalysisResult",
+      "type": "object",
+      "description": "Represents the result of analyzing a news article for veracity.",
+      "properties": {
+        "articleText": {
+          "type": "string",
+          "description": "The text content of the analyzed news article."
+        },
+        "prediction": {
+          "type": "string",
+          "description": "The AI's prediction: either 'Fake' or 'Real'."
+        },
+        "confidenceScore": {
+          "type": "number",
+          "description": "A score representing the confidence level of the AI's prediction (0-100)."
+        },
+        "summary": {
+          "type": "string",
+          "description": "A concise summary of the analyzed news article."
+        },
+        "keywords": {
+          "type": "string",
+          "description": "Comma-separated key words or phrases that influenced the AI's decision."
+        },
+        "reasoning": {
+          "type": "string",
+          "description": "A brief explanation for why the AI made its prediction."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The date and time the analysis was performed."
+        },
+        "isFavorite": {
+          "type": "boolean",
+          "description": "Whether the user has favorited this analysis."
+        }
+      },
+      "required": [
+        "articleText",
+        "prediction",
+        "confidenceScore",
+        "summary",
+        "keywords",
+        "createdAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "/users/{userId}/analysis_results/{analysisResultId}": {
+      "schema": {
+        "$ref": "#/entities/AnalysisResult"
+      },
+      "description": "Stores the results of analyzing news articles for a specific user. Includes fields for the article text, prediction, confidence score, summary, keywords, and the analysis timestamp."
+    }
+  }
+}

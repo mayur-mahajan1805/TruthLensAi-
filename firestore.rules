@@ -1,0 +1,32 @@
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper function updated to not check for userId, as it's now in the path.
+    function isAnalysisResultValidForCreate(data) {
+      return data.articleText is string &&
+             data.prediction is string && (data.prediction == 'Fake' || data.prediction == 'Real') &&
+             data.confidenceScore is number && data.confidenceScore >= 0 && data.confidenceScore <= 100 &&
+             data.summary is string &&
+             data.keywords is string &&
+             data.createdAt == request.time &&
+             data.isFavorite == false;
+             // userId is no longer a field in the document
+    }
+
+    match /users/{userId}/analysis_results/{analysisResultId} {
+      // Allow user to read, write, and delete their own results.
+      allow read, delete: if request.auth != null && request.auth.uid == userId;
+
+      // Allow updating only the 'isFavorite' field.
+      allow update: if request.auth != null &&
+                       request.auth.uid == userId &&
+                       request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isFavorite']);
+
+      // Allow creation if the data is valid.
+      allow create: if request.auth != null &&
+                       request.auth.uid == userId &&
+                       isAnalysisResultValidForCreate(request.resource.data);
+    }
+  }
+}
